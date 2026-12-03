@@ -9,7 +9,7 @@ public class Config {
     public static final int FLOOR_TRAVEL_MS = 500;  // arbitrary, fast enough to watch, slow enough to follow
     public static final int DOOR_OPEN_MS = 1000;    // arbitrary, about how long real doors stay open, shortened
     public static final int CAPACITY = 10;          // typical small office elevator holds ~10 people
-    public static final double TIME_SCALE = 5.0;    // arbitrary, demo speed multiplier
+    public static final double TIME_SCALE = 5.0;    // arbitrary, demo speed multiplier, higher number => faster
 
     // private so nobody can do "new Config()", this class only holds constants
     private Config() {
