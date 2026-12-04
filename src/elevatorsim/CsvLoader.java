@@ -31,7 +31,7 @@ public class CsvLoader {
                     }
 
                     if (!trimmed.equals("time,from,to")) {
-                        SimLogger.log("CSV line " + lineNum + " invalid header.");
+                        SimLogger.log("CSV line " + lineNum + " skipped: invalid header.");
                     }
 
                     headerCheck = true;
@@ -41,7 +41,7 @@ public class CsvLoader {
                 // skip if not 3 columns
                 String[] parts = trimmed.split("[,\\s]+");
                 if (parts.length != 3) {
-                    SimLogger.log("CSV line " + lineNum + " invalid column count.");
+                    SimLogger.log("CSV line " + lineNum + " skipped: invalid column count.");
                     continue;
                 }
 
@@ -51,8 +51,17 @@ public class CsvLoader {
                     from = Integer.parseInt(parts[1].trim());
                     to = Integer.parseInt(parts[2].trim());
                 } catch (NumberFormatException e) {
-                    SimLogger.log("CSV line " + lineNum + " non-integer values.");
+                    SimLogger.log("CSV line " + lineNum + " skipped: non-integer values.");
                     continue;
+                }
+
+                if (time < 0) {  // skip if negative time
+                    SimLogger.log("CSV line " + lineNum + " skipped: has negative time.");
+                    continue;
+                }
+
+                if (!Request.isValid(from,to)) { // skip if floor out of bounds or same
+                    SimLogger.log("CSV line " + lineNum + " skipped: floors should be " + Config.BOTTOM_FLOOR + " - " + Config.NUM_FLOORS + " and different.");
                 }
 
                 requests.add(new Request(time, from, to));

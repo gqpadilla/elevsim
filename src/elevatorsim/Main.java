@@ -18,10 +18,45 @@ public class Main {
 
         try {
             ArrayList<Request> requests = CsvLoader.load("data/sample_basic.csv");
-            System.out.println("Loaded " + requests.size() + " requests.");
-            for (int i = 0; i < Math.min(3, requests.size()); i++) {
-                System.out.println(requests.get(i));
+            SimLogger.start(); // start logger clock for csv run
+            RequestQueue queue = new RequestQueue();
+            Building building = new Building(queue); // elevators get queue for capacity re-queueing
+            Dispatcher dispatcher = new Dispatcher(building, queue);
+            CsvFeeder feeder = new CsvFeeder(requests, queue);
+
+            Thread dispatcherThread = new Thread(dispatcher, "Dispatcher");
+            Thread feederThread = new Thread(feeder, "CsvFeeder");
+
+            building.startAll();
+            dispatcherThread.start();
+            feederThread.start();
+
+            long finishedSinceMS = -1; // tracks when csv feeder is finished so stuck load doesnt hang forever
+
+            while (true) {
+                if (feeder.finished && queue.size() == 0 && building.allIdle()) { // all csv requests snet & elevators idle
+                    break;
+                }
+
+                // temp test for error
+                System.out.println("check: feeder.finished=" + feeder.finished
+                        + ", queue=" + queue.size()
+                        + ", allIdle=" + building.allIdle());
+                if (!building.allIdle()) {
+                    // temp test: inspect which elevator still has load or stops
+                    for (Elevator e : building.getElevators()) {
+                        System.out.println("  " + e + " | load=" + e.getLoad() + " | hasStops=" + e.hasStops());
+                    }
+                }
+
+                Thread.sleep(500); // arbitrary, 500 ms poll interval so main doesnt busy wait
             }
+
+            queue.close(); // stop accepting new requests so dispatcher will drain and exit
+            feederThread.join(); // wait for feeder thread to finish
+            dispatcherThread.join(); // wait for dispatcher thread to finish
+            building.stopAll();
+            System.out.println("Simulation finished.");
         } catch (IOException e) {
             SimLogger.log("Failed to load requests " + e.getMessage());
         }

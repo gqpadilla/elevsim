@@ -50,4 +50,13 @@ public class Building {
             t.join();
         }
     }
+
+    public boolean allIdle() {
+        for (Elevator e : elevators) {
+            if (e.getLoad() != 0 || e.hasStops()) { // not idle if active passenger / pending stop
+                return false;
+            }
+        }
+        return  true;
+    }
 }
