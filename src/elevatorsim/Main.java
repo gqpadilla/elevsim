@@ -24,7 +24,7 @@ public class Main {
             if (choice.equals("1")) {
                 runCsvMode(scanner);
             } else if (choice.equals("2")) {
-                System.out.println ("AAAAAAA");
+                runRealTimeMode(scanner);
             } else if (choice.equals("3")) {
                 running = false;   // Exit
             } else {
@@ -68,6 +68,21 @@ public class Main {
         feederThread.join(); // feeder must be done before queue closes
         sim.stop();
         System.out.println("Simulation finished.");
+    }
+
+    // Choice 2: start elevators, let user type request while moving
+    private static void runRealTimeMode(Scanner scanner) throws InterruptedException{
+        Simulation sim = new Simulation();
+        sim.start();
+
+        //
+        ConsoleInput input = new ConsoleInput(sim, scanner);
+        Thread inputThread = new Thread(input, "ConsoleInput"); //
+        inputThread.start();
+
+        inputThread.join(); // wait until user types "quit"
+        sim.stop();
+        System.out.println("Real-time Mode finished.");
     }
 
     private static void printMenu() {
