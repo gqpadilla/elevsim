@@ -57,6 +57,15 @@ public class Main {
         Simulation sim = new Simulation();
         sim.start();
 
+        // CSV Mode gets auto status table every 5 secs
+        StatusPrinter statusPrinter = new StatusPrinter(sim);
+        Thread statusThread = new Thread(statusPrinter, "StatusPrinter");  // thread name appears in log
+
+        // ref:  https://www.geeksforgeeks.org/java/java-threads/
+        // idea: daemon thread, can exit without waiting for it
+        statusThread.setDaemon(true); // daemon: leftover status thread musnt keep the program alive
+        statusThread.start();
+
         CsvFeeder feeder = new CsvFeeder(requests, sim.getQueue());
         Thread feederThread = new Thread(feeder, "CsvFeeder"); // thread name appears in log
         feederThread.start();
@@ -66,6 +75,8 @@ public class Main {
         }
 
         feederThread.join(); // feeder must be done before queue closes
+        statusPrinter.stopRunning();
+        statusThread.interrupt(); // wake from 5 sec sleep to end immediately
         sim.stop();
         System.out.println("Simulation finished.");
     }
