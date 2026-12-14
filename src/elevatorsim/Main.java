@@ -75,9 +75,9 @@ public class Main {
         Simulation sim = new Simulation();
         sim.start();
 
-        //
+        // Pass Scanner from Main so only one Scanner reads System.in
         ConsoleInput input = new ConsoleInput(sim, scanner);
-        Thread inputThread = new Thread(input, "ConsoleInput"); //
+        Thread inputThread = new Thread(input, "ConsoleInput"); // thread name appears in log
         inputThread.start();
 
         inputThread.join(); // wait until user types "quit"
