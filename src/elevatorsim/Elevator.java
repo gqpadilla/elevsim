@@ -249,6 +249,12 @@ public class Elevator implements Runnable {
         return direction;
     }
 
+    // One line snapshot for status table, e.g. "E2 | floor 17 | MOVING_UP | load 3/10 | stops [20, 34]".
+    // synchronized: floor, state, load, and stops are read under one lock to describe the same moment
+    public  synchronized String getStatusLine() {
+        return "E" + id + " | floor " + currentFloor + " | " + state + " | load " + getLoad() + "/" + Config.CAPACITY + " | stops " + stops;
+    }
+
     // Short form used in the console, e.g. "Elevator 1 | floor 7 | MOVING_UP | stops [10, 3]".
     @Override
     public synchronized String toString() {
