@@ -30,6 +30,16 @@ public class Simulation {
         building.stopAll();
     }
 
+    // Prints all elevators + number of requests still waiting in queue
+    public void  printStatus() {
+        System.out.println("----- STATUS -----");
+        for (Elevator e: building.getElevators()) {
+            System.out.println(e.getStatusLine());
+        }
+        System.out.println("Waiting in queue: " + queue.size());
+        System.out.println("------------------");
+    }
+
     public void addRequest(Request r) {
         queue.add(r);
     }

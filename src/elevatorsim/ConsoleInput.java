@@ -36,6 +36,8 @@ public class ConsoleInput implements Runnable {
             if (line.equalsIgnoreCase("quit")) {
                 quit = true;
                 System.out.println("Quitting real-time mode.");
+            }  else if (line.equalsIgnoreCase("status")) {
+                sim.printStatus();
             } else if (line.equalsIgnoreCase("help")) {
                 printHelp();
             } else {
@@ -48,6 +50,7 @@ public class ConsoleInput implements Runnable {
         System.out.println();
         System.out.println("Commands: ");
         System.out.println(" <from> <to>:   add a request (Example: 5 32)");
+        System.out.println(" status:        print all elevators");
         System.out.println(" help:          shows this list");
         System.out.println(" quit:          stop real-time mode");
     }
