@@ -52,7 +52,7 @@ public class Main {
             return; // back to menu instead of crashing
         }
 
-        System.out.println ("Loaded " + requests.size() + "requests.");
+        System.out.println ("Loaded " + requests.size() + " requests.");
 
         Simulation sim = new Simulation();
         sim.start();
