@@ -3,8 +3,7 @@ package elevatorsim;
 // One passenger call: someone at fromFloor wants to go to toFloor.
 public class Request {
 
-    // TODO: not thread safe yet, fix when many threads create requests (fixed on Day 20)
-    private static int nextId = 1;  // ids start at 1 so the first passenger is P1
+    private static int counter = 1; // shared counter for all request-making threads (start at 1 so P1 is first)
 
     private int id;
     private int time;       // seconds after start, from the CSV (0 for requests typed in by hand)
@@ -12,10 +11,16 @@ public class Request {
     private int toFloor;    // destination floor
 
     public Request(int time, int fromFloor, int toFloor) {
-        this.id = nextId++;     // give every new request its own number
+        this.id = nextId();     // give every new request its own number
         this.time = time;
         this.fromFloor = fromFloor;
         this.toFloor = toFloor;
+    }
+
+    // ref: https://www.geeksforgeeks.org/java/synchronization-in-java/
+    // idea: CsvFeeder and ConsoleInput can create requests at the same time so synchronized makes counter++ happen one thread at a time for no duplicate ids
+    private static synchronized int nextId() {
+        return counter++;
     }
 
     // UP if the passenger wants a higher floor, otherwise DOWN.
