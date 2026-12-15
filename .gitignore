@@ -1,5 +1,6 @@
 out/
 *.class
+logs/
 handoff/
 /read
 .idea/
