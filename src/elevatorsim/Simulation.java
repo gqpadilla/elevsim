@@ -28,6 +28,7 @@ public class Simulation {
         }
 
         building.stopAll();
+        SimLogger.close(); // close log file after all elevator threads stop
     }
 
     // Prints all elevators + number of requests still waiting in queue
