@@ -13,10 +13,11 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.Timer;
 
-// The GUI window: controls on top, the building in the middle.
+// The GUI window: controls on top, the building in the middle, the log at the bottom.
 // ref: https://www.geeksforgeeks.org/java/java-jframe/
 // idea: the JFrame is the window, BorderLayout puts each part in its own area (top, center, bottom)
 public class SimulatorFrame extends JFrame {
@@ -42,6 +43,14 @@ public class SimulatorFrame extends JFrame {
         Dimension full = buildingPanel.getPreferredSize();
         buildingScroll.setPreferredSize(new Dimension(full.width + 30, VISIBLE_HEIGHT));    // +30: room for the scroll bar
         add(buildingScroll, BorderLayout.CENTER);
+
+        // ref: https://www.geeksforgeeks.org/java/java-swing-jtextarea/
+        // idea: a read-only text area in a scroll pane shows the same lines as the console
+        JTextArea logArea = new JTextArea(10, 0);  // 10 rows; width follows the window
+        logArea.setEditable(false);
+        logArea.setFont(new java.awt.Font(java.awt.Font.MONOSPACED, java.awt.Font.PLAIN, 12));  // columns line up like the console
+        add(new JScrollPane(logArea), BorderLayout.SOUTH);
+        SimLogger.setLogArea(logArea);
 
         startRepaintTimer();
 
