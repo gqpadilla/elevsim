@@ -22,6 +22,7 @@ public class Elevator implements Runnable {
     private ArrayList<Request> pickups = new ArrayList<Request>();      // assigned to us, still waiting on their floor
     private ArrayList<Request> passengers = new ArrayList<Request>();   // inside the elevator
     private RequestQueue queue;     // where requests go back if we are full (set by Building)
+    private boolean outOfService = false;   // only read/changed under this elevator's lock
 
     // ref: https://www.geeksforgeeks.org/java/volatile-keyword-in-java/
     // idea: volatile so the elevator thread sees the change when the main thread sets it to false
@@ -184,9 +185,40 @@ public class Elevator implements Runnable {
     // Doors are closed again: idle if there's nothing left, otherwise the next moveOneStep() sets MOVING_*.
     public synchronized void closeDoors() {
         if (stops.isEmpty()) {
-            state = ElevatorState.IDLE;
+            state = outOfService ? ElevatorState.OUT_OF_SERVICE : ElevatorState.IDLE;  // last drop-off done: park
             direction = Direction.NONE;
         }
+    }
+
+    // Maintenance mode. true: people still waiting for us go back to the queue so another elevator gets them,
+    // people already inside are dropped off first, then the car parks. false: back in service.
+    // ref: https://www.geeksforgeeks.org/java/inter-thread-communication-java/
+    // idea: the elevator hands the waiting requests back to the queue, the dispatcher's take() wakes up and reassigns them
+    public synchronized void setOutOfService(boolean value) {
+        outOfService = value;
+        if (!value) {
+            if (state == ElevatorState.OUT_OF_SERVICE) {
+                state = ElevatorState.IDLE;
+            }
+            return;
+        }
+        for (Request p : pickups) {
+            SimLogger.log(p + " moved back to the queue, Elevator " + id + " is out of service");
+            queue.add(p);   // safe under our lock, same as the full-elevator case in pickUpPassengers()
+        }
+        pickups.clear();
+        stops.clear();
+        for (Request p : passengers) {
+            addStop(p.getToFloor());    // keep only the drop-off floors
+        }
+        if (stops.isEmpty() && state != ElevatorState.DOORS_OPEN) {
+            state = ElevatorState.OUT_OF_SERVICE;   // nobody inside: park now (if doors are open, closeDoors() parks it)
+            direction = Direction.NONE;
+        }
+    }
+
+    public synchronized boolean isOutOfService() {
+        return outOfService;
     }
 
     // Runs on the elevator's own thread until stopRunning() is called or the thread is interrupted.

@@ -7,5 +7,5 @@ public enum ElevatorState {
     MOVING_UP,
     MOVING_DOWN,
     DOORS_OPEN,     // stopped at a floor, people getting in/out
-    OUT_OF_SERVICE  // TODO: used by maintenance mode later (stop/fix commands)
+    OUT_OF_SERVICE  // parked for maintenance, the dispatcher skips it (see Elevator.setOutOfService)
 }

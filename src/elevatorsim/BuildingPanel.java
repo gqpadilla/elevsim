@@ -81,6 +81,9 @@ public class BuildingPanel extends JPanel {
 
     // Text inside the box: "E1 open" while the doors are open, otherwise id and load, e.g. "E1 3/10".
     private String label(Elevator e) {
+        if (e.getState() == ElevatorState.OUT_OF_SERVICE) {
+            return "E" + e.getId() + " OUT";
+        }
         if (e.getState() == ElevatorState.DOORS_OPEN) {
             return "E" + e.getId() + " open";
         }

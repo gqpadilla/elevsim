@@ -22,8 +22,14 @@ public class Dispatcher implements Runnable {
                 // take() has returned, so the queue lock is released here:
                 // don't hold queue lock while calling elevator (avoid deadlock)
                 Elevator e = chooseElevator(r);
-                SimLogger.log(r + " -> Elevator " + e.getId());  // print first, so it shows before the elevator moves
-                e.assignRequest(r);
+                if (e == null) {
+                    // every elevator is out of service: put it back and wait, the sleep avoids a busy loop
+                    queue.add(r);
+                    Thread.sleep(500);  // arbitrary, same as the other checks
+                } else {
+                    SimLogger.log(r + " -> Elevator " + e.getId());  // print first, so it shows before the elevator moves
+                    e.assignRequest(r);
+                }
                 r = queue.take();
             }
         } catch (InterruptedException e) {
@@ -41,6 +47,9 @@ public class Dispatcher implements Runnable {
         Elevator best = null;
         int bestCost = Integer.MAX_VALUE;   // so the first elevator always counts as cheaper
         for (Elevator e : building.getElevators()) {
+            if (e.isOutOfService()) {
+                continue;   // parked for maintenance; null is returned if all of them are
+            }
             int cost = cost(e, r);
             if (cost < bestCost) {
                 best = e;

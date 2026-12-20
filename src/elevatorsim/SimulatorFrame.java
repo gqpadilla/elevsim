@@ -3,10 +3,12 @@ package elevatorsim;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.GridLayout;
 import java.awt.Rectangle;
 import java.io.IOException;
 import java.util.ArrayList;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -31,6 +33,8 @@ public class SimulatorFrame extends JFrame {
     private JButton callButton = new JButton("Call Elevator");
     private JButton loadButton = new JButton("Load CSV...");
     private JButton stopButton = new JButton("Stop");
+    private JCheckBox randomBox = new JCheckBox("Random traffic");
+    private RandomTraffic randomTraffic = null;     // null while the random traffic thread isn't running
 
     public SimulatorFrame(Simulation sim) {
         super("Elevator Simulation");
@@ -61,8 +65,16 @@ public class SimulatorFrame extends JFrame {
         buildingPanel.scrollRectToVisible(new Rectangle(0, full.height - 1, 1, 1));
     }
 
-    // Top row: From/To fields and the buttons, left to right.
+    // Two rows on top: From/To fields and buttons, then the check boxes.
     private JPanel createControls() {
+        JPanel top = new JPanel(new GridLayout(2, 1));  // 2 rows, 1 column
+        top.add(createButtonRow());
+        top.add(createCheckBoxRow());
+        return top;
+    }
+
+    // First row: From/To fields and the buttons, left to right.
+    private JPanel createButtonRow() {
         JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT));
         row.add(new JLabel("From"));
         row.add(fromField);
@@ -76,6 +88,34 @@ public class SimulatorFrame extends JFrame {
         loadButton.addActionListener(e -> loadCsv());
         stopButton.addActionListener(e -> stopSimulation());
         return row;
+    }
+
+    // Second row: one "in service" box per elevator, and the random traffic switch.
+    private JPanel createCheckBoxRow() {
+        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        for (final Elevator elevator : sim.getBuilding().getElevators()) {
+            final JCheckBox box = new JCheckBox("E" + elevator.getId() + " in service", true);  // all start in service
+            // setOutOfService only moves a few requests to the queue and never waits, so it's fine on the EDT
+            box.addActionListener(e -> {
+                elevator.setOutOfService(!box.isSelected());
+                SimLogger.log("Elevator " + elevator.getId() + (box.isSelected() ? " back in service" : " out of service"));
+            });
+            row.add(box);
+        }
+        randomBox.addActionListener(e -> toggleRandomTraffic());
+        row.add(randomBox);
+        return row;
+    }
+
+    // Starts the random traffic thread when ticked, stops it when unticked.
+    private void toggleRandomTraffic() {
+        if (randomBox.isSelected()) {
+            randomTraffic = new RandomTraffic(sim.getQueue());
+            new Thread(randomTraffic, "RandomTraffic").start();
+        } else if (randomTraffic != null) {
+            randomTraffic.stopRunning();
+            randomTraffic = null;
+        }
     }
 
     // Reads From/To, checks them, and adds the request to the queue.
@@ -120,6 +160,12 @@ public class SimulatorFrame extends JFrame {
 
     // Stops the simulation. The buttons are turned off first, because nothing can be added once the queue closes.
     private void stopSimulation() {
+        if (randomTraffic != null) {
+            randomTraffic.stopRunning();    // no new passengers while we wait for the elevators to finish
+            randomTraffic = null;
+        }
+        randomBox.setSelected(false);
+        randomBox.setEnabled(false);
         callButton.setEnabled(false);
         loadButton.setEnabled(false);
         stopButton.setEnabled(false);
