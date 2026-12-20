@@ -33,6 +33,7 @@ public class SimulatorFrame extends JFrame {
     private JButton callButton = new JButton("Call Elevator");
     private JButton loadButton = new JButton("Load CSV...");
     private JButton stopButton = new JButton("Stop");
+    private JButton pauseButton = new JButton("Pause");
     private JCheckBox randomBox = new JCheckBox("Random traffic");
     private RandomTraffic randomTraffic = null;     // null while the random traffic thread isn't running
 
@@ -82,11 +83,13 @@ public class SimulatorFrame extends JFrame {
         row.add(toField);
         row.add(callButton);
         row.add(loadButton);
+        row.add(pauseButton);
         row.add(stopButton);
 
         callButton.addActionListener(e -> callElevator());
         loadButton.addActionListener(e -> loadCsv());
         stopButton.addActionListener(e -> stopSimulation());
+        pauseButton.addActionListener(e -> togglePause());
         return row;
     }
 
@@ -158,12 +161,23 @@ public class SimulatorFrame extends JFrame {
         feeder.start();
     }
 
+    // Freezes the elevators and random traffic, or lets them go again. Requests can still be added while paused.
+    private void togglePause() {
+        boolean pause = !PauseGate.isPaused();
+        PauseGate.setPaused(pause);
+        pauseButton.setText(pause ? "Resume" : "Pause");
+        SimLogger.log(pause ? "Simulation paused" : "Simulation resumed");
+    }
+
     // Stops the simulation. The buttons are turned off first, because nothing can be added once the queue closes.
     private void stopSimulation() {
         if (randomTraffic != null) {
             randomTraffic.stopRunning();    // no new passengers while we wait for the elevators to finish
             randomTraffic = null;
         }
+        PauseGate.setPaused(false);     // a paused elevator would never finish its trip, so stop() would wait forever
+        pauseButton.setText("Pause");
+        pauseButton.setEnabled(false);
         randomBox.setSelected(false);
         randomBox.setEnabled(false);
         callButton.setEnabled(false);

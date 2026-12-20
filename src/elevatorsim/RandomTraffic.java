@@ -17,6 +17,7 @@ public class RandomTraffic implements Runnable {
     public void run() {
         try {
             while (running) {
+                PauseGate.waitWhilePaused();    // no new passengers while paused
                 Request r = randomRequest();
                 SimLogger.log("added " + r);
                 queue.add(r);

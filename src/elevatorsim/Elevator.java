@@ -234,6 +234,7 @@ public class Elevator implements Runnable {
                 if (!running) {
                     break;      // woken up by stopRunning(), not by a new stop
                 }
+                PauseGate.waitWhilePaused();    // demo pause: freeze here, outside our lock, so others can still add stops
                 // move and sleep outside the lock: while sleeping, other threads must still be able to add stops
                 boolean arrived = moveOneStep();
                 SimLogger.log(toString());   // the logger already adds the thread name
