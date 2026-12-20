@@ -3,6 +3,7 @@ package elevatorsim;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
+import javax.swing.SwingUtilities;
 
 // Entry point of the program: prints the banner and config, runs the small tests, then the simulation.
 public class Main {
@@ -26,6 +27,9 @@ public class Main {
             } else if (choice.equals("2")) {
                 runRealTimeMode(scanner);
             } else if (choice.equals("3")) {
+                runGuiMode();
+                running = false;   // the window takes over, closing it ends the program
+            } else if (choice.equals("4")) {
                 running = false;   // Exit
             } else {
                 System.out.println ("Invalid input.");
@@ -96,12 +100,26 @@ public class Main {
         System.out.println("Real-time Mode finished.");
     }
 
+    // Choice 3: start the simulation and open the window. Closing the window ends the program.
+    private static void runGuiMode() {
+        final Simulation sim = new Simulation();    // final: used inside the Runnable below
+        sim.start();
+        // Swing windows must be created on the Swing event thread (EDT), not on main
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                new SimulatorFrame(sim).setVisible(true);
+            }
+        });
+    }
+
     private static void printMenu() {
         System.out.println();
         System.out.println("Chooose the input mode number: ");
         System.out.println("1) Run from CSV file");
         System.out.println("2) Real-time input");
-        System.out.println("3) Exit");
+        System.out.println("3) GUI mode");
+        System.out.println("4) Exit");
         System.out.println(">>> ");
     }
 

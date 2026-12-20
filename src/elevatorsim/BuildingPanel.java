@@ -73,9 +73,17 @@ public class BuildingPanel extends JPanel {
             g.fillRect(x, y, w, h);
             g.setColor(Color.BLACK);
             g.drawRect(x, y, w, h);
-            String label = "E" + e.getId();
+            String label = label(e);
             int textX = x + (w - g.getFontMetrics().stringWidth(label)) / 2;   // centered in the box
             g.drawString(label, textX, y + h - 1);
         }
+    }
+
+    // Text inside the box: "E1 open" while the doors are open, otherwise id and load, e.g. "E1 3/10".
+    private String label(Elevator e) {
+        if (e.getState() == ElevatorState.DOORS_OPEN) {
+            return "E" + e.getId() + " open";
+        }
+        return "E" + e.getId() + " " + e.getLoad() + "/" + Config.CAPACITY;
     }
 }
